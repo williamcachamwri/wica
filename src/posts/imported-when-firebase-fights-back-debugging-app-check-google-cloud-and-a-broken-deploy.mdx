@@ -1,0 +1,35 @@
+export const meta = {
+  slug: "imported-when-firebase-fights-back-debugging-app-check-google-cloud-and-a-broken-deploy",
+  title: "When Firebase Fights Back: Debugging App Check, Google Cloud, and a Broken Deploy",
+  date: "Mon, 23 Nov 2026 17:00:00 +0000",
+  summary: "A walkthrough of debugging persistent 401 errors in production caused by a leftover Firebase App Check debug token, along with lessons learned from inspecting Google Cloud metrics and manual deployment workflows.",
+  tags: ["firebase", "googlecloud", "debugging", "webdev"],
+}
+
+I spent a significant part of this week troubleshooting an application that compiled without issues locally yet consistently returned 401 errors once deployed. The tech stack involved Firebase AI Logic, App Check configured with reCAPTCHA v3, and Vercel for hosting. While the error code was straightforward, tracking down the root cause was anything but.
+
+Here is a breakdown of how the debugging session unfolded.
+
+## A Green Build, A Broken App
+
+My initial hurdle during deployment was a Rollup parse error. Because the reCAPTCHA site key was improperly formatted inside the provider configuration, Vite failed to parse it. Resolving that syntax issue allowed the build to pass, yet the AI endpoint continued rejecting requests with 401 errors.
+
+## The Culprit Hiding in Plain Sight
+
+The actual root cause was surprisingly simple: a local development debug token had been left active in the production bundle. Consequently, Firebase App Check prioritized that debug token over the configured reCAPTCHA provider, causing the Firebase AI Logic endpoint to deny the requests. Deleting that single line of code and triggering a fresh deployment immediately restored communication with Firebase.
+
+## Insights from Google Cloud
+
+Throughout the outage, the Google Cloud Console displayed a 100% error rate across all APIs linked to the project. Rather than being a reason to panic, this metric served as a valuable diagnostic clue—confirming that an upstream authentication layer was blocking requests before they ever reached the processing stage.
+
+## Lessons from Working in VS Code
+
+Stepping away from automated abstractions to work directly inside VS Code, manually pushing commits, and inspecting build logs line by line forces you to slow down in a productive way. Seeing precisely what changed and understanding why builds deep familiarity with the entire stack rather than just surface-level tool usage.
+
+## Key Takeaway
+
+Effective debugging goes beyond merely patching error messages; it is about constructing a clear mental model of how every component interacts. Firebase, App Check, Vercel, and Google Cloud each operate as distinct layers, and when failures occur, the issue almost always hides at the intersection between two of them.
+
+*Originally published at [https://dev.to/rcortez056/when-firebase-fights-back-debugging-app-check-google-cloud-and-a-broken-deploy-2nj9](https://dev.to/rcortez056/when-firebase-fights-back-debugging-app-check-google-cloud-and-a-broken-deploy-2nj9)*
+
+--- imported via sync-blogs ---

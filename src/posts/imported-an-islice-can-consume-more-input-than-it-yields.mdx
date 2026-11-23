@@ -1,0 +1,58 @@
+export const meta = {
+  slug: "imported-an-islice-can-consume-more-input-than-it-yields",
+  title: "An Islice Can Consume More Input Than It Yields",
+  date: "Mon, 23 Nov 2026 17:00:00 +0000",
+  summary: "Advancing an itertools.islice iterator skips elements by pulling them from the underlying source, so it can consume more items than it yields—even returning zero items while advancing the stream. Unit tests demonstrate how lazy construction, stepping through stop, and start-past-stop affect the shared source iterator.",
+  tags: ["python", "itertools", "iterators", "testing"],
+}
+
+When you slice an iterator in Python, skipping elements still pulls items from the underlying source. Receiving only a couple of yielded values does not mean only two items were drawn from the source, which matters whenever multiple consumers share the same iterator.
+
+The [Python islice reference](https://docs.python.org/3.12/library/itertools.html#itertools.islice) defines how positions are selected and what index bounds are valid. The test cases below inspect both the items yielded by islice and the next item remaining on the shared source iterator.
+
+## Observe the source after exhausting the slice
+
+A stepped slice like `islice(source, 2, 6, 2)` yields two items (`2` and `4`) while advancing through the stop boundary. Setting `start` past `stop` can yield nothing at all yet still advance the underlying iterator. Tracking yielded events also confirms that creating an `islice` object is lazy until iteration begins.
+
+```python
+from itertools import islice
+import unittest
+
+
+class IsliceConsumptionTests(unittest.TestCase):
+    def test_construction_is_lazy(self):
+        seen = []
+        def source():
+            for value in range(8):
+                seen.append(value)
+                yield value
+        view = islice(source(), 2, 6, 2)
+        self.assertEqual(seen, [])
+        self.assertEqual(next(view), 2)
+        self.assertEqual(seen, [0, 1, 2])
+
+    def test_full_step_slice_consumes_through_stop(self):
+        source = iter(range(8))
+        self.assertEqual(list(islice(source, 2, 6, 2)), [2, 4])
+        self.assertEqual(next(source), 6)
+
+    def test_start_past_stop_can_still_consume_input(self):
+        source = iter(range(8))
+        self.assertEqual(list(islice(source, 5, 2)), [])
+        self.assertEqual(next(source), 5)
+
+    def test_zero_stop_at_zero_does_not_consume(self):
+        source = iter(range(8))
+        self.assertEqual(list(islice(source, 0)), [])
+        self.assertEqual(next(source), 0)
+
+    def test_short_source_is_exhausted(self):
+        source = iter(range(2))
+        self.assertEqual(list(islice(source, 5)), [0, 1])
+        with self.assertRaises(StopIteration):
+            next(source)
+```
+
+*Originally published at [https://dev.to/tokenpeakai/an-islice-can-consume-more-input-than-it-yields-58dn](https://dev.to/tokenpeakai/an-islice-can-consume-more-input-than-it-yields-58dn)*
+
+--- imported via sync-blogs ---

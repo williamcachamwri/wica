@@ -238,5 +238,17 @@
     "title": "How to Scrape Goofish (Xianyu / 闲鱼) in 2026 Without +86 Login or Cookies (Python SDK + MCP)",
     "url": "https://dev.to/unitbytes/how-to-scrape-goofish-xianyu-xian-yu-in-2026-without-86-login-or-cookies-python-sdk-mcp-a17",
     "importedAt": "2026-11-16T14:27:37.073Z"
+  },
+  "devto-feed-an-islice-can-consume-more-input-than-it-yields-0": {
+    "slug": "imported-an-islice-can-consume-more-input-than-it-yields",
+    "title": "An Islice Can Consume More Input Than It Yields",
+    "url": "https://dev.to/tokenpeakai/an-islice-can-consume-more-input-than-it-yields-58dn",
+    "importedAt": "2026-11-23T17:00:23.231Z"
+  },
+  "devto-feed-when-firebase-fights-back-debugging-app-check-google-cloud-and-a-broken-deploy-1": {
+    "slug": "imported-when-firebase-fights-back-debugging-app-check-google-cloud-and-a-broken-deploy",
+    "title": "When Firebase Fights Back: Debugging App Check, Google Cloud, and a Broken Deploy",
+    "url": "https://dev.to/rcortez056/when-firebase-fights-back-debugging-app-check-google-cloud-and-a-broken-deploy-2nj9",
+    "importedAt": "2026-11-23T17:00:33.086Z"
   }
 }
