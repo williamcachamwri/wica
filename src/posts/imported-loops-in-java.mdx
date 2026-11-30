@@ -1,0 +1,174 @@
+export const meta = {
+  slug: "imported-loops-in-java",
+  title: "Loops in Java",
+  date: "Mon, 30 Nov 2026 17:51:05 +0000",
+  summary: "A beginner-friendly guide to Java loops covering for, while, and do-while loops, their syntax, execution flow, code examples, and key differences.",
+  tags: ["java", "loops", "programming", "beginners"],
+}
+
+## What Is a Loop?
+
+A loop is a control-flow structure that runs a block of code repeatedly while a specified condition evaluates to true. Rather than writing repetitive statements—such as printing numbers from 1 to 100 manually—you can automate repetition cleanly with a loop.
+
+Java provides three primary loop constructs:
+
+- For loop
+- While loop
+- Do-while loop
+
+## For Loop
+
+Use a for loop when you already know how many iterations you need.
+
+### Syntax
+
+```java
+for (initialization; condition; update) {
+    // Code to execute
+}
+```
+
+Every for loop relies on three core parts:
+
+- Initialization: Sets up the loop counter and runs once when the loop starts (for example, `int i = 1;`).
+- Condition: Evaluates before each iteration; if true, the loop body runs, and if false, the loop terminates.
+- Update: Adjusts the counter variable after each iteration (for example, `i++`, `i--`, or `i += 2`).
+
+### Example
+
+```java
+for (int i = 1; i <= 5; i++) {
+    System.out.println(i);
+}
+```
+
+Output:
+
+```text
+1
+2
+3
+4
+5
+```
+
+### Execution Flow
+
+- Run the initialization step once at the start.
+- Evaluate the condition.
+- Execute the loop body if the condition is true.
+- Apply the update expression.
+- Check the condition again and repeat until it becomes false.
+
+Keep in mind that initialization happens only once, whereas the condition check and update step repeat on every cycle.
+
+## While Loop
+
+A while loop repeats a block of code as long as its condition remains true. It fits best when the exact number of iterations is not known in advance.
+
+### Syntax
+
+```java
+initialization;
+
+while (condition) {
+    // Code to execute
+    update;
+}
+```
+
+### Example
+
+```java
+int i = 1;
+
+while (i <= 5) {
+    System.out.println(i);
+    i++;
+}
+```
+
+Output:
+
+```text
+1
+2
+3
+4
+5
+```
+
+### Execution Flow
+
+- Initialize the loop variable.
+- Check the condition.
+- Run the loop body if the condition is true.
+- Update the loop variable.
+- Continue repeating until the condition evaluates to false.
+
+Because the condition is evaluated before the body runs, a while loop will not execute at all if the condition is false from the start.
+
+## Do-While Loop
+
+A do-while loop runs its block first and checks the condition afterward. Because of that order, it always executes at least once, even when the condition is false.
+
+### Syntax
+
+```java
+initialization;
+
+do {
+    // Code to execute
+    update;
+} while (condition);
+```
+
+Note that a semicolon is required at the end of the `while (condition);` line.
+
+### Example
+
+```java
+int i = 1;
+
+do {
+    System.out.println(i);
+    i++;
+} while (i <= 5);
+```
+
+Output:
+
+```text
+1
+2
+3
+4
+5
+```
+
+### Example: Condition Is False Initially
+
+```java
+int i = 10;
+
+do {
+    System.out.println(i);
+} while (i <= 5);
+```
+
+Output:
+
+```text
+10
+```
+
+Even though `i <= 5` is false, `10` is printed once because the condition is tested after the `do` block runs.
+
+## Comparing For, While, and Do-While Loops
+
+- For loop: Best when the number of iterations is known beforehand; initialization, condition, and update sit together in the header.
+- While loop: Best when continuing until a condition changes and the iteration count is unknown; checks the condition before each pass.
+- Do-while loop: Best when the code must run at least once before checking the condition; checks the condition after each pass and ends with a semicolon.
+
+--- imported via sync-blogs ---
+*Originally published at [https://dev.to/abishek_m_82/loops-in-java-39on](https://dev.to/abishek_m_82/loops-in-java-39on)*

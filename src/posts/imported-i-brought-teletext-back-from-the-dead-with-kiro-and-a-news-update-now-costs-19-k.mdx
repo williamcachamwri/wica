@@ -1,0 +1,59 @@
+export const meta = {
+  slug: "imported-i-brought-teletext-back-from-the-dead-with-kiro-and-a-news-update-now-costs-19-k",
+  title: "I brought teletext back from the dead with Kiro, and a news update now costs 1.9 KB",
+  date: "Mon, 30 Nov 2026 17:50:29 +0000",
+  summary: "\nThis post was written as part of the Kiroween 2026 hackathon.\n\n\nHook. Before the internet, your TV had a secret. Press 1-0-0 on the remote and the news appeared in coloured blocks. Teletext died with analogue TV. I rebuilt it for the browser, and the oddest part is that it is useful again.\n\n\nTry it",
+  tags: ["kiro", "kiroween", "webdev", "typescript"],
+}
+
+This post was written as part of the Kiroween 2026 hackathon.
+
+
+**Hook.** Before the internet, your TV had a secret. Press 1-0-0 on the remote and the news appeared in coloured blocks. Teletext died with analogue TV. I rebuilt it for the browser, and the oddest part is that it is useful again.
+
+
+Try it: [https://pythonhack000.github.io/page-100/](https://pythonhack000.github.io/page-100/)
+
+Video: [https://youtu.be/Rzix8PB7sfg](https://youtu.be/Rzix8PB7sfg)
+
+Code: [https://github.com/pythonhack000/page-100](https://github.com/pythonhack000/page-100)
+
+
+**Why it matters.** I live in Dushanbe. A lot of people here read the news on prepaid mobile data. I measured on Nov 30: the HTML alone of one big international news homepage is 370 KB (63 KB gzipped) before a single image or script; another one is 7 MB. Page 100 costs about 31 KB gzipped the first time, font included, and is then cached. After that, every refresh of the news, the weather for nine cities and the exchange rates is **1,906 bytes in total**.
+
+
+**The rules are the product.** Teletext is 40 x 24 cells, eight colours, and mosaic graphics made of 2 x 3 "sixels". These rules went into Kiro steering files before any code. Across about 200 tasks Kiro never broke the grid or invented a ninth colour.
+
+
+**Spec first, one file at a time.**
+
+
+- Kiro wrote four specs for Page 100: the renderer, navigation, the haunted page 666, and the content pages with the data pipeline (95 tasks). Each has requirements, a design and tasks. I reviewed them and Kiro revised its own specs.
+- Review caught real problems before code: duplicate types across specs, mutable global state in the router design, and a bug in my own layout notes.
+- Kiro ran from the CLI, one task and one file per call, with the tests as the gate: green gets committed, red goes back to Kiro with the failure. Claude Code ran that loop and reviewed the diffs. 70 commits in this repo are Kiro's, one task each.
+- A fetch MCP server let Kiro compare the live data sources with our parsers. It found three real bugs, among them day labels one day off for Moscow and Istanbul every night after midnight Dushanbe time.
+
+
+**The parts that fought back.**
+
+
+- Long prompts that touched many files were refused in non-interactive mode. One file per run fixed it and made every step small enough to review.
+- Throttling on the free plan: wait, retry the same small task.
+- The mosaic bug: leave a page with block graphics, come back, and the blocks were gone. Kiro turned my note into a task and fixed the renderer; the fix has a test.
+
+
+**The data pipeline.** A GitHub Action runs every 30 minutes: public RSS for news, Open-Meteo for the weather, a free rates API, no keys. It writes four tiny JSON files and fails the build if any page file reaches 2 KB. Kiro hooks run the tests on save and the same size check when a data file changes.
+
+
+**The haunted page.** Page 666 is the ghost of the broadcast. The room turns red, the page you came from hangs in the glass like phosphor burn-in, and if you keep watching, something watches back. Old remotes had a REVEAL button for hidden text. Press it on 666, then dial 999.
+
+
+**What I'd tell another builder.**
+
+
+- Put the rules of your format in steering. It is the cheapest way to stop drift.
+- Let tests be the gate between the agent and your history. Every red result became a better prompt.
+- Use the IDE for thinking (it lists its decisions and waits) and the CLI for the long mechanical part.
+
+
+Page 777 on the set dials our second Kiroween entry, a haunted answering machine.
