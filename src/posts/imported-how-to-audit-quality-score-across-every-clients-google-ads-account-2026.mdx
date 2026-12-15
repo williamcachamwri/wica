@@ -1,0 +1,67 @@
+export const meta = {
+  slug: "imported-how-to-audit-quality-score-across-every-clients-google-ads-account-2026",
+  title: "How to Audit Quality Score Across Every Client's Google Ads Account (2026)",
+  date: "2026-12-15",
+  summary: "Learn how to audit Google Ads and Microsoft Advertising Quality Scores across client accounts by weighting metrics by spend rather than relying on averages. This guide details the exact API fields and SQL queries needed to uncover hidden budget waste on low-scoring or unscored keywords.",
+  tags: ["googleads", "ppc", "marketing", "analytics"],
+}
+
+*Originally published at https://dev.to/toffu_ai/how-to-audit-quality-score-across-every-clients-google-ads-account-2026-7n2*
+
+*Originally published on toffu.ai. Facts verified on December 13, 2026, via official Google, Microsoft, and vendor documentation.*
+
+Evaluating Quality Score using account averages hides critical performance issues. Instead, you should audit Quality Score by weighting every keyword by its actual ad spend. Extract every active keyword that has accrued spend, along with its overall Quality Score and its three core components: expected click-through rate (CTR), ad relevance, and landing page experience.
+
+Once you have the data for a client account, answer three essential questions:
+- How much budget is being spent on keywords with a Quality Score between 1 and 4?
+- How much budget is going toward keywords that have no score at all?
+- Which of the three individual components has a "below average" rating across the largest share of spend?
+
+Identifying the weakest component tells you immediately which team needs to take action: the copywriting team (for ad relevance), the web development team or client (for landing page experience), or the paid search manager (for account structure and expected CTR). Relying on a simple account-wide average obscures all of these actionable insights.
+
+## Understanding Quality Score: What It Is and Isn't
+
+Google defines Quality Score as a diagnostic metric designed to show how your ad quality compares to that of other advertisers. Rated on a scale from 1 to 10 for individual keywords, it is derived from three sub-metrics—each graded as "Above average," "Average," or "Below average" relative to competitors whose ads triggered for the exact same search queries over the previous 90 days.
+
+Two key realities dictate how you should approach a Quality Score audit:
+- **It is not a direct auction factor:** Google explicitly states that Quality Score is not used as an input during the live ad auction. Treat a low score strictly as a diagnostic symptom of an underlying issue rather than a vanity metric to optimize for its own sake.
+- **Unscored keywords often hide massive spend:** Google displays a dash instead of a number when a keyword lacks sufficient exact-match search volume to calculate a reliable score. In accounts heavily reliant on long-tail keywords, unscored keywords frequently account for more total spend than scored ones—a blind spot completely missed by simple averages.
+
+Microsoft Advertising follows an almost identical framework, assigning a 1 to 10 score based on expected CTR, ad relevance, and landing page experience over a rolling 30-day window. When a score cannot be calculated (such as when a keyword receives zero impressions over 30 days), Microsoft outputs "--" in its reporting.
+
+## Essential Data Fields for Your Audit
+
+When auditing multiple client accounts at scale, you will typically extract this data using an API, custom script, or automated reporting tool. Below are the exact documented fields required for both major search platforms:
+
+- **Current Score (1 to 10):** Use `ad_group_criterion.quality_info.quality_score` in the Google Ads API (which returns empty if data is insufficient), or `QualityScore` in Microsoft Advertising's Keyword Performance Report (which outputs "--" when uncalculated).
+- **Expected CTR:** Pull `ad_group_criterion.quality_info.search_predicted_ctr` for Google Ads, and `ExpectedCtr` for Microsoft Advertising.
+- **Ad Relevance:** Pull `ad_group_criterion.quality_info.creative_quality_score` for Google Ads, and `AdRelevance` for Microsoft Advertising.
+- **Landing Page Experience:** Pull `ad_group_criterion.quality_info.post_click_quality_score` for Google Ads, and `LandingPageExperience` for Microsoft Advertising.
+- **Historical Scores:** In Google Ads, use `metrics.historical_quality_score` alongside the corresponding `metrics.historical_*` fields, segmented by `segments.date`, `week`, or `month`. In Microsoft Advertising, pull `HistoricalQualityScore`, `HistoricalExpectedCtr`, `HistoricalAdRelevance`, and `HistoricalLandingPageExperience`.
+- **Component Rating Values:** Google returns string enums (`ABOVE_AVERAGE`, `AVERAGE`, `BELOW_AVERAGE`, plus `UNKNOWN` and `UNSPECIFIED`), whereas Microsoft uses numeric codes (`3` for above average, `2` for average, and `1` for below average).
+
+Keep two important API quirks in mind when building your data pipeline. First, in the Google Ads API, while the main `quality_score` field simply returns null when unavailable, the three sub-component enums can return as `UNKNOWN`—make sure your scripts bucket these separately rather than lumping them into the "Average" group. Second, Microsoft Advertising's `HistoricalQualityScore` and `HistoricalExpectedCtr` metrics strictly require daily aggregation, meaning you must query daily rows and aggregate the totals yourself.
+
+Use the following Google Ads Query Language (GAQL) snippet to extract the necessary audit data for a single account:
+
+```sql
+SELECT campaign.name, ad_group.name,
+  ad_group_criterion.keyword.text,
+  ad_group_criterion.quality_info.quality_score,
+  ad_group_criterion.quality_info.search_predicted_ctr,
+  ad_group_criterion.quality_info.creative_quality_score,
+  ad_group_criterion.quality_info.post_click_quality_score,
+  metrics.impressions, metrics.cost_micros
+FROM keyword_view
+WHERE campaign.advertising_channel_type = 'SEARCH'
+  AND ad_group_criterion.status = 'ENABLED'
+  AND ad_group_criterion.negative = false
+  AND segments.date DURING LAST_30_DAYS
+ORDER BY metrics.cost_micros DESC
+```
+
+## Executing the Audit in Four Steps
+
+- **Step 1: Categorize and weight all metrics by ad spend.** Segment your total keyword cost into four distinct buckets: scores 1 to 4, scores 5 to 6, scores 7 to 10, and unscored keywords. Calculate the exact percentage of total budget falling into each tier to see where your client's money is actually going.
+
+--- imported via sync-blogs ---
